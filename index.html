@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gestor de notas personales con etiquetas, búsqueda y filtros.">
+    <title>NotasApp — Gestor de Notas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="app">
+    <header class="app__header header">
+        <div class="header__brand">
+            <h1 class="header__title">NotasApp</h1>
+            <p class="header__subtitle">Tu estudio digital de notas</p>
+        </div>
+        <div class="header__search search">
+            <label class="search__label" for="search-input">Buscar</label>
+            <input
+                id="search-input"
+                class="search__input"
+                type="search"
+                placeholder="Buscar por título, contenido o etiqueta..."
+                autocomplete="off"
+            >
+        </div>
+        <button
+            id="sidebar-toggle"
+            class="header__menu-button"
+            type="button"
+            aria-label="Mostrar etiquetas"
+            aria-expanded="false"
+        >
+            <span class="header__menu-bar"></span>
+            <span class="header__menu-bar"></span>
+            <span class="header__menu-bar"></span>
+        </button>
+    </header>
+
+    <div class="app__body">
+        <aside id="sidebar" class="app__sidebar sidebar" aria-label="Carpetas, etiquetas y almacenamiento">
+            <div class="sidebar__section folders-section">
+                <div class="sidebar__section-header">
+                    <h2 class="sidebar__title">Carpetas</h2>
+                    <button
+                        id="create-folder-button"
+                        type="button"
+                        class="sidebar__add-button"
+                        aria-label="Crear nueva carpeta"
+                        aria-expanded="false"
+                    >+</button>
+                </div>
+                <form id="folder-form" class="folder-form" hidden>
+                    <input
+                        id="folder-form-input"
+                        type="text"
+                        class="folder-form__input"
+                        placeholder="Nombre de la carpeta"
+                        maxlength="40"
+                        autocomplete="off"
+                    >
+                    <div class="folder-form__actions">
+                        <button type="button" class="folder-form__button folder-form__button--cancel" data-cancel-folder>Cancelar</button>
+                        <button type="submit" class="folder-form__button folder-form__button--submit">Crear</button>
+                    </div>
+                </form>
+                <ul id="folder-list" class="folder-list"></ul>
+            </div>
+            <div class="sidebar__section">
+                <h2 class="sidebar__title">Etiquetas</h2>
+                <ul id="tag-list" class="sidebar__list tag-list"></ul>
+            </div>
+            <div id="storage-indicator" class="sidebar__section storage-indicator" aria-live="polite"></div>
+            <div class="sidebar__section backup">
+                <h2 class="sidebar__title">Copias de seguridad</h2>
+                <div class="backup__actions">
+                    <button id="export-button" type="button" class="backup__button backup__button--export">
+                        <span class="backup__icon" aria-hidden="true">↓</span>
+                        <span class="backup__text">
+                            <span class="backup__label">Exportar</span>
+                            <span class="backup__sub">Guardar JSON</span>
+                        </span>
+                    </button>
+                    <button id="import-button" type="button" class="backup__button backup__button--import">
+                        <span class="backup__icon" aria-hidden="true">↑</span>
+                        <span class="backup__text">
+                            <span class="backup__label">Importar</span>
+                            <span class="backup__sub">Cargar JSON</span>
+                        </span>
+                    </button>
+                </div>
+                <p class="backup__hint">Descarga un JSON con todas tus notas o restaura desde uno anterior.</p>
+            </div>
+        </aside>
+
+        <main class="app__main main">
+            <section class="main__header">
+                <h2 id="notes-heading" class="main__heading">Todas las notas</h2>
+                <p id="notes-counter" class="main__counter">0 notas</p>
+            </section>
+            <section class="main__notes" aria-labelledby="notes-heading">
+                <div id="notes-grid" class="notes-grid"></div>
+                <div id="empty-state" class="empty-state" hidden>
+                    <p class="empty-state__title">Aún no hay notas</p>
+                    <p class="empty-state__text">Crea tu primera nota pulsando el botón inferior derecho.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <button
+        id="create-note-button"
+        class="fab"
+        type="button"
+        aria-label="Crear nueva nota"
+    >
+        <span class="fab__icon" aria-hidden="true">+</span>
+        <span class="fab__label">Nueva nota</span>
+    </button>
+
+    <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal__backdrop" data-close-modal></div>
+        <div class="modal__dialog">
+            <header class="modal__header">
+                <h2 id="modal-title" class="modal__title">Nueva nota</h2>
+                <button
+                    type="button"
+                    class="modal__close"
+                    aria-label="Cerrar"
+                    data-close-modal
+                >×</button>
+            </header>
+            <form id="note-form" class="modal__form note-form" novalidate>
+                <div class="note-form__field">
+                    <label class="note-form__label" for="note-title">Título</label>
+                    <input
+                        id="note-title"
+                        name="title"
+                        class="note-form__input"
+                        type="text"
+                        required
+                        maxlength="120"
+                        autocomplete="off"
+                    >
+                </div>
+                <div class="note-form__field">
+                    <label class="note-form__label" for="note-content">Contenido</label>
+                    <textarea
+                        id="note-content"
+                        name="content"
+                        class="note-form__textarea"
+                        rows="8"
+                    ></textarea>
+                </div>
+                <div class="note-form__field">
+                    <label class="note-form__label" for="note-tag-input">Etiquetas</label>
+                    <div class="note-form__tags">
+                        <ul id="tag-chips" class="note-form__chip-list"></ul>
+                        <input
+                            id="note-tag-input"
+                            class="note-form__input note-form__input--tag"
+                            type="text"
+                            placeholder="Escribe una etiqueta y pulsa Enter"
+                            autocomplete="off"
+                        >
+                    </div>
+                    <p class="note-form__hint">Pulsa Enter o coma para añadir cada etiqueta.</p>
+                </div>
+                <div id="note-form-counter" class="note-form__counter" aria-live="polite">
+                    <span class="note-form__counter-item">
+                        <span class="note-form__counter-label">Caracteres:</span>
+                        <span id="note-form-chars" class="note-form__counter-value">0</span>
+                    </span>
+                    <span class="note-form__counter-divider" aria-hidden="true">·</span>
+                    <span class="note-form__counter-item">
+                        <span class="note-form__counter-label">Tamaño:</span>
+                        <span id="note-form-bytes" class="note-form__counter-value">0 B</span>
+                    </span>
+                </div>
+                <div class="note-form__actions">
+                    <button type="button" class="button button--tertiary" data-close-modal>Cancelar</button>
+                    <button type="submit" class="button button--primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="modal" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal__backdrop" data-close-confirm></div>
+        <div class="modal__dialog modal__dialog--compact">
+            <header class="modal__header">
+                <h2 id="confirm-title" class="modal__title">Eliminar nota</h2>
+            </header>
+            <div class="modal__body">
+                <p id="confirm-message" class="modal__message">¿Seguro que quieres eliminar esta nota? Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="modal__actions">
+                <button type="button" class="button button--tertiary" data-close-confirm>Cancelar</button>
+                <button id="confirm-accept" type="button" class="button button--danger">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="import-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="import-title">
+        <div class="modal__backdrop" data-close-import></div>
+        <div class="modal__dialog modal__dialog--compact">
+            <header class="modal__header">
+                <h2 id="import-title" class="modal__title">Importar notas</h2>
+                <button
+                    type="button"
+                    class="modal__close"
+                    aria-label="Cerrar"
+                    data-close-import
+                >×</button>
+            </header>
+            <div class="modal__body">
+                <p id="import-summary" class="modal__message">Se han detectado notas válidas en el archivo.</p>
+                <p class="modal__message modal__message--muted">¿Cómo quieres combinarlas con tus notas actuales?</p>
+            </div>
+            <div class="modal__actions modal__actions--stacked">
+                <button id="import-merge" type="button" class="button button--primary">Fusionar con las actuales</button>
+                <button id="import-replace" type="button" class="button button--danger">Reemplazar todo</button>
+                <button type="button" class="button button--tertiary" data-close-import>Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/tags.js"></script>
+    <script src="assets/js/folders.js"></script>
+    <script src="assets/js/notes.js"></script>
+    <script src="assets/js/search.js"></script>
+    <script src="assets/js/backup.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
